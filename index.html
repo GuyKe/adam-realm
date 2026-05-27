@@ -41,8 +41,12 @@
           </p>
           <div class="hero-actions" id="actions" aria-label="Realm actions">
             <button class="realm-button active" type="button" data-mode="Play">Play</button>
+            <button class="realm-button" type="button" data-mode="OG">OG</button>
             <button class="realm-button" type="button" data-mode="Chat">Chat</button>
             <button class="realm-button" type="button" data-mode="Build">Build</button>
+            <button class="realm-button" type="button" data-mode="Servers">Servers</button>
+            <button class="realm-button" type="button" data-mode="Challenges">Challenges</button>
+            <button class="realm-button coming-soon" id="coming-soon-button" type="button" hidden>Coming Soon</button>
           </div>
         </div>
       </section>
@@ -63,6 +67,8 @@
           </div>
           <div class="game-stats" aria-live="polite">
             <span>Health: <strong id="health-count">200</strong></span>
+            <span>Hunger: <strong id="hunger-count">||||||||||</strong></span>
+            <span>Days: <strong id="days-count">0</strong></span>
             <span>Blocks: <strong id="blocks-broken">0</strong></span>
             <span>Finds: <strong id="finds-count">0</strong></span>
           </div>
@@ -100,12 +106,22 @@
               </div>
               <button type="button" id="place-block-button">Place</button>
             </div>
+            <div class="server-panel" id="server-panel" aria-label="Multiplayer servers">
+              <div class="server-header">
+                <h3>Servers</h3>
+                <button class="friendly-toggle" id="friendly-fire-toggle" type="button" aria-pressed="true">
+                  Friendly Fire: On
+                </button>
+              </div>
+              <div class="server-list" id="server-list"></div>
+            </div>
             <div class="game-controls" aria-label="Game controls">
               <button type="button" data-action="up" aria-label="Move up">▲</button>
               <button type="button" data-action="left" aria-label="Move left">◀</button>
               <button type="button" data-action="down" aria-label="Move down">▼</button>
               <button type="button" data-action="right" aria-label="Move right">▶</button>
               <button class="wide" type="button" data-action="break">Break</button>
+              <button class="wide" type="button" data-action="place">Place</button>
               <button class="wide" type="button" data-action="talk">Talk</button>
               <button class="wide" type="button" data-action="use">Use / Attack</button>
             </div>
@@ -122,6 +138,12 @@
           <div>
             <h3>Choose Opponent</h3>
             <div id="build-character-list"></div>
+          </div>
+        </div>
+        <div class="build-picker" id="challenge-picker" aria-hidden="true">
+          <div>
+            <h3>Challenges</h3>
+            <div id="challenge-list"></div>
           </div>
         </div>
       </section>

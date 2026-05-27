@@ -675,6 +675,11 @@ h2 {
   cursor: pointer;
 }
 
+.hotbar button.selected {
+  outline: 4px solid var(--emerald-light);
+  background: #fff0a6;
+}
+
 .inventory.inventory-drawer {
   position: fixed;
   left: 50%;
@@ -940,6 +945,81 @@ h2 {
   border-bottom-color: #1f6617;
 }
 
+.server-panel {
+  display: none;
+  gap: 12px;
+}
+
+.server-panel.is-open {
+  display: grid;
+}
+
+.server-header {
+  display: grid;
+  gap: 8px;
+}
+
+.server-header h3 {
+  margin: 0;
+  color: var(--sand);
+  font-size: 1.35rem;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 var(--shadow);
+}
+
+.friendly-toggle,
+.server-card button {
+  min-height: 42px;
+  color: #fff;
+  cursor: pointer;
+  background: #3b8edb;
+  border: 0;
+  border-bottom: 5px solid #1e5b91;
+  box-shadow: 0 4px 0 var(--shadow);
+  font-family: inherit;
+  text-transform: uppercase;
+}
+
+.friendly-toggle.off {
+  background: #744527;
+  border-bottom-color: #4f2e1b;
+}
+
+.server-list {
+  display: grid;
+  gap: 10px;
+}
+
+.server-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 12px;
+  background: #201f1c;
+  border: 4px solid #080807;
+  box-shadow: 0 4px 0 var(--shadow);
+}
+
+.server-card.active {
+  border-color: var(--emerald-light);
+}
+
+.server-card strong,
+.server-card span {
+  display: block;
+}
+
+.server-card strong {
+  color: var(--sand);
+  text-transform: uppercase;
+}
+
+.server-card span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 .build-picker {
   position: fixed;
   inset: 0;
@@ -968,7 +1048,8 @@ h2 {
   text-transform: uppercase;
 }
 
-#build-character-list {
+#build-character-list,
+#challenge-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
