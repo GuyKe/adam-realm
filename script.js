@@ -38,6 +38,9 @@ const friendlyFireToggle = document.querySelector("#friendly-fire-toggle");
 const challengePicker = document.querySelector("#challenge-picker");
 const challengeList = document.querySelector("#challenge-list");
 const comingSoonButton = document.querySelector("#coming-soon-button");
+const challengeShop = document.querySelector("#challenge-shop");
+const shopToggle = document.querySelector("#shop-toggle");
+const shopList = document.querySelector("#shop-list");
 const controlButtons = document.querySelectorAll("[data-action]");
 const craftButtons = document.querySelectorAll("[data-craft]");
 const buildMaterialButtons = document.querySelectorAll("[data-build-material]");
@@ -61,6 +64,7 @@ const placeableItems = new Set([
   "torch",
   "driedGhast",
   "ice",
+  "lavaBucket",
 ]);
 const surfaceBlocks = new Set(["grass", "jungleGrass", "sand", "snow", "mycelium", "swampGrass"]);
 const breakable = new Set([
@@ -180,6 +184,8 @@ let challengeBreaks = 0;
 let challengeTimer = null;
 let challengeStartedAt = 0;
 let wemmbuFlying = false;
+let challengeTraders = [];
+let shopOpen = false;
 
 const multiplayerServers = [
   { name: "Oak Spawn", biome: "Forest", players: ["Adam", "Raya"], ping: "24ms" },
@@ -1211,6 +1217,7 @@ function drawWorld() {
   if (buildMode) drawBuildScene();
   structures[dimension].forEach(drawStructure);
   if (dimension === "overworld") ghastPods.forEach(drawGhastPod);
+  if (dimension === "challenge") challengeTraders.forEach((trader) => drawCharacter(trader, trader.name));
   drawHouse();
   characters
     .filter((character) => character.dimension === dimension && (character.name !== "Adri" || player.y > 18 || adriRewarded))
@@ -1855,6 +1862,14 @@ function applyGravity() {
     player.y += 1;
     drops += 1;
   }
+  checkVoidDeath();
+}
+
+function checkVoidDeath() {
+  if (dimension !== "challenge") return;
+  if (player.y >= world.length - 2 || !world[player.y + 1]) {
+    damagePlayer(200, "You fell into the void.");
+  }
 }
 
 function movePlayer(dx, dy) {
@@ -1908,6 +1923,7 @@ function movePlayerStep(dx, dy) {
     advanceMobs();
     if (player.health > 0) say(`${dimensionName()}: explore, mine, use structures, and talk to characters.`);
   }
+  checkVoidDeath();
   drawWorld();
 }
 
@@ -2459,6 +2475,14 @@ function useOrAttack() {
 function useChallengeItem() {
   if (dimension !== "challenge") return false;
   if (challengeMode === "Skyblock" && (selectedInventoryItem === "ice" || selectedInventoryItem === "lavaBucket")) {
+    const targetX = player.x + (player.facing === "right" ? 1 : -1);
+    const targetY = player.y;
+    if (selectedInventoryItem === "lavaBucket" && inventory.lavaBucket > 0 && world[targetY]?.[targetX] === "air") {
+      world[targetY][targetX] = "lava";
+      say("Placed lava. Put ice nearby to make stone.");
+      drawWorld();
+      return true;
+    }
     if (inventory.ice > 0 && inventory.lavaBucket > 0) {
       inventory.stone += 16;
       say("Ice melted into water, lava touched it, and infinite stone formed. +16 stone.");
@@ -2786,6 +2810,12 @@ function placeClickedBlock(x, y) {
     say("Pick an empty spot.");
     return;
   }
+  if (challengeMode === "Skyblock" && selectedInventoryItem === "lavaBucket") {
+    world[y][x] = "lava";
+    say("Placed lava.");
+    drawWorld();
+    return;
+  }
   world[y][x] = selectedInventoryItem;
   inventory[selectedInventoryItem] -= 1;
   updateInventory();
@@ -2804,6 +2834,7 @@ function startGame() {
   buildPicker.setAttribute("aria-hidden", "true");
   challengePicker.classList.remove("is-open");
   challengePicker.setAttribute("aria-hidden", "true");
+  challengeShop.classList.remove("is-open");
   buildTools.classList.remove("is-open");
   serverPanel.classList.remove("is-open");
   if (buildTimer) {
@@ -2895,6 +2926,7 @@ function openServers() {
 
 function openChallenges() {
   gameSection.classList.add("is-open");
+  challengeShop.classList.remove("is-open");
   challengePicker.classList.add("is-open");
   challengePicker.setAttribute("aria-hidden", "false");
   const names = ["DonutSMP", "Oneblock", "Skyblock", "2B2T", "Zombie Horde", "WEMBUU THE GREAT"];
@@ -2911,6 +2943,8 @@ function startChallenge(name) {
   challengeMode = name;
   challengeCoins = 0;
   challengeBreaks = 0;
+  challengeTraders = [];
+  shopOpen = false;
   actionMode = "break";
   challengePicker.classList.remove("is-open");
   challengePicker.setAttribute("aria-hidden", "true");
@@ -2919,13 +2953,16 @@ function startChallenge(name) {
   worlds.challenge = world;
   structures.challenge = makeChallengeStructures(name);
   mobs.challenge = makeChallengeMobs(name);
+  challengeTraders = makeChallengeTraders(name);
   resetChallengeInventory(name);
-  player.x = name === "Oneblock" ? 7 : 5;
-  player.y = name === "Skyblock" ? 7 : 8;
+  player.x = name === "Oneblock" ? 8 : 5;
+  player.y = name === "Oneblock" ? 7 : name === "Skyblock" ? 7 : 8;
   player.health = 200;
   cameraX = 0;
   cameraY = 0;
   challengeStartedAt = Date.now();
+  challengeShop.classList.toggle("is-open", name === "DonutSMP");
+  renderChallengeShop();
   if (challengeTimer) window.clearInterval(challengeTimer);
   challengeTimer = window.setInterval(updateChallenge, 1000);
   updateInventory();
@@ -2943,6 +2980,8 @@ function makeChallengeWorld(name) {
       Array.from({ length: 36 }, (_, x) => {
         if (x >= 5 && x < 13 && y === 8) return "grass";
         if (x >= 5 && x < 13 && (y === 9 || y === 10)) return (x + y) % 5 === 0 ? "iron" : "stone";
+        if ((x === 7 || x === 8) && (y === 6 || y === 7)) return "wood";
+        if (x >= 6 && x <= 9 && y === 5) return "leaves";
         return "air";
       }),
     );
@@ -2957,8 +2996,25 @@ function makeChallengeWorld(name) {
       }),
     );
   }
-  if (name === "Zombie Horde" || name === "WEMBUU THE GREAT" || name === "DonutSMP") return makeBuildWorld();
+  if (name === "DonutSMP") return makeDonutWorld(120);
+  if (name === "Zombie Horde" || name === "WEMBUU THE GREAT") return makeBuildWorld();
   return makeBuildWorld();
+}
+
+function makeDonutWorld(width) {
+  return Array.from({ length: 28 }, (_, y) =>
+    Array.from({ length: width }, (_, x) => {
+      if (y < 8) return "air";
+      if (y === 8) return "grass";
+      if (y < 12) return (x + y) % 5 === 0 ? "stone" : "dirt";
+      if ((x * 7 + y * 11) % 41 === 0) return "diamond";
+      if ((x * 5 + y * 13) % 31 === 0) return "gold";
+      if ((x * 3 + y * 17) % 23 === 0) return "iron";
+      if ((x + y) % 17 === 0) return "coal";
+      if ((x + y) % 11 === 0 && y > 15) return "air";
+      return "stone";
+    }),
+  );
 }
 
 function makeChallengeStructures(name) {
@@ -2981,6 +3037,15 @@ function makeChallengeMobs(name) {
   return [];
 }
 
+function makeChallengeTraders(name) {
+  if (name !== "DonutSMP") return [];
+  return [
+    { name: "Trader Ava", x: 12, y: 8, color: "#3b8edb", hair: "#6b4a2f", dir: 1, route: [8, 28] },
+    { name: "Trader Max", x: 34, y: 8, color: "#d68635", hair: "#24201c", dir: -1, route: [24, 48] },
+    { name: "Trader Lux", x: 58, y: 8, color: "#44bd32", hair: "#3c2a1e", dir: 1, route: [50, 76] },
+  ];
+}
+
 function resetChallengeInventory(name) {
   Object.keys(inventory).forEach((key) => {
     inventory[key] = 0;
@@ -3000,6 +3065,11 @@ function updateChallenge() {
   if (challengeMode === "DonutSMP" && Math.random() < 0.35) {
     challengeCoins += 1 + Math.floor(Math.random() * 8);
     say(`AI bought supplies from your shop. Coins: ${challengeCoins}.`);
+    renderChallengeShop();
+  }
+  if (challengeMode === "DonutSMP") {
+    advanceChallengeTraders();
+    extendDonutWorld();
   }
   if (challengeMode === "2B2T" && Date.now() - challengeStartedAt >= 300000) {
     say("2B2T survived for 5 minutes. You win.");
@@ -3018,6 +3088,76 @@ function updateChallenge() {
     }
   }
   drawWorld();
+}
+
+function advanceChallengeTraders() {
+  challengeTraders.forEach((trader) => {
+    trader.x += trader.dir;
+    if (trader.x <= trader.route[0] || trader.x >= trader.route[1]) trader.dir *= -1;
+    if (Math.abs(trader.x - player.x) <= 3 && Math.random() < 0.25) {
+      const offer = ["wood", "stone", "iron"][Math.floor(Math.random() * 3)];
+      say(`${trader.name}: I will buy ${offer}, or sell food and tools at the shop.`);
+    }
+  });
+}
+
+function extendDonutWorld() {
+  if (player.x < world[0].length - 18) return;
+  const start = world[0].length;
+  world.forEach((row, y) => {
+    for (let x = start; x < start + 60; x += 1) {
+      row.push(makeDonutWorld(start + 60)[y][x]);
+    }
+  });
+  challengeTraders.push({ name: "Trader New", x: start + 16, y: 8, color: "#b83bd6", hair: "#53235f", dir: 1, route: [start + 8, start + 36] });
+  say("DonutSMP expanded with more caves, ores, and traders.");
+}
+
+function renderChallengeShop() {
+  if (challengeMode !== "DonutSMP") {
+    shopList.innerHTML = "";
+    return;
+  }
+  shopToggle.textContent = `Coins: ${challengeCoins}`;
+  shopList.innerHTML = shopOpen
+    ? `
+      <div class="server-card"><strong>Sell Wood</strong><span>+2 coins each</span><button type="button" data-shop="sellWood">Sell</button></div>
+      <div class="server-card"><strong>Sell Stone</strong><span>+2 coins each</span><button type="button" data-shop="sellStone">Sell</button></div>
+      <div class="server-card"><strong>Sell Ore</strong><span>+10 coins each</span><button type="button" data-shop="sellOre">Sell</button></div>
+      <div class="server-card"><strong>Buy Food</strong><span>8 coins</span><button type="button" data-shop="buyFood">Buy</button></div>
+      <div class="server-card"><strong>Buy Pickaxe</strong><span>20 coins</span><button type="button" data-shop="buyPickaxe">Buy</button></div>
+    `
+    : "";
+  shopList.querySelectorAll("[data-shop]").forEach((button) => {
+    button.addEventListener("click", () => useShop(button.dataset.shop));
+  });
+}
+
+function useShop(action) {
+  if (action === "sellWood" && inventory.wood > 0) {
+    challengeCoins += inventory.wood * 2;
+    inventory.wood = 0;
+  } else if (action === "sellStone" && inventory.stone > 0) {
+    challengeCoins += inventory.stone * 2;
+    inventory.stone = 0;
+  } else if (action === "sellOre" && totalOres() > 0) {
+    challengeCoins += totalOres() * 10;
+    [...oreTypes].forEach((ore) => {
+      inventory[ore] = 0;
+    });
+  } else if (action === "buyFood" && challengeCoins >= 8) {
+    challengeCoins -= 8;
+    inventory.cookedFood += 2;
+  } else if (action === "buyPickaxe" && challengeCoins >= 20) {
+    challengeCoins -= 20;
+    inventory.pickaxe += 1;
+  } else {
+    say("Shop trade failed. Check coins or items.");
+    return;
+  }
+  updateInventory();
+  renderChallengeShop();
+  say(`Trade complete. Coins: ${challengeCoins}.`);
 }
 
 function renderServers() {
@@ -3406,6 +3546,14 @@ buttons.forEach((button) => {
   });
 });
 
+document.querySelectorAll(".nav-challenge").forEach((button) => {
+  button.addEventListener("click", () => {
+    modeTitle.textContent = "Challenges";
+    modeMessage.textContent = messages.Challenges;
+    openChallenges();
+  });
+});
+
 controlButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const action = button.dataset.action;
@@ -3443,6 +3591,10 @@ buildMaterialButtons.forEach((button) => {
 
 placeBlockButton.addEventListener("click", () => placeBuildBlock());
 friendlyFireToggle.addEventListener("click", toggleFriendlyFire);
+shopToggle.addEventListener("click", () => {
+  shopOpen = !shopOpen;
+  renderChallengeShop();
+});
 
 document.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
