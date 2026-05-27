@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adam's Realm</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Adam's Realm home">
+        <span class="brand-block"></span>
+        <span>Adam's Realm</span>
+      </a>
+      <nav aria-label="Realm navigation">
+        <a href="#players">Players</a>
+        <a href="#actions">Actions</a>
+        <a href="#world">World</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="sky" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="cloud cloud-one"></div>
+          <div class="cloud cloud-two"></div>
+          <div class="mountain mountain-left"></div>
+          <div class="mountain mountain-right"></div>
+          <div class="tree tree-one"></div>
+          <div class="tree tree-two"></div>
+          <div class="grass"></div>
+          <div class="dirt"></div>
+        </div>
+
+        <div class="hero-content">
+          <p class="eyebrow">Private Minecraft Realm</p>
+          <h1 id="page-title">Adam's Realm <span class="stamp">Reworked</span></h1>
+          <p class="hero-copy">
+            A blocky home base for Adam, Reggie, Julian, and Raya to play, chat, and build together.
+          </p>
+          <div class="hero-actions" id="actions" aria-label="Realm actions">
+            <button class="realm-button active" type="button" data-mode="Play">Play</button>
+            <button class="realm-button" type="button" data-mode="Chat">Chat</button>
+            <button class="realm-button" type="button" data-mode="Build">Build</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="status-band" aria-live="polite">
+        <div>
+          <span class="label">Current mode</span>
+          <strong id="mode-title">Play</strong>
+        </div>
+        <p id="mode-message">Grab your pickaxe. The realm is ready for an adventure.</p>
+      </section>
+
+      <section class="game-section" id="game" aria-labelledby="game-title">
+        <div class="game-heading">
+          <div>
+            <p class="eyebrow">Teleport Zone</p>
+            <h2 id="game-title">2D Realm</h2>
+          </div>
+          <div class="game-stats" aria-live="polite">
+            <span>Health: <strong id="health-count">200</strong></span>
+            <span>Blocks: <strong id="blocks-broken">0</strong></span>
+            <span>Finds: <strong id="finds-count">0</strong></span>
+          </div>
+        </div>
+
+        <div class="game-shell">
+          <canvas id="realm-canvas" width="768" height="448" aria-label="Playable 2D realm"></canvas>
+          <div class="hotbar" id="hotbar" aria-label="Hotbar"></div>
+          <div class="inventory inventory-drawer" id="inventory-drawer" aria-live="polite" aria-hidden="true">
+            <div class="drawer-crafting">
+              <div>
+                <h3 id="crafting-grid-title">2x2 Crafting</h3>
+                <p id="crafting-hint">Select an item below, then tap a crafting slot.</p>
+              </div>
+              <div class="crafting-grid" id="crafting-grid"></div>
+              <button type="button" id="craft-grid-button">Craft</button>
+            </div>
+            <h3>Inventory</h3>
+            <div id="inventory-list"></div>
+          </div>
+          <div class="game-panel">
+            <p id="dialogue">Click Play to teleport in. Move with arrow keys or WASD.</p>
+            <div class="crafting">
+              <h3>Crafting</h3>
+              <div class="craft-buttons">
+                <button type="button" data-craft="eye">Eye</button>
+              </div>
+            </div>
+            <div class="build-tools" id="build-tools" aria-label="Build battle tools">
+              <h3>Build</h3>
+              <div class="build-materials">
+                <button type="button" data-build-material="wood">Wood</button>
+                <button type="button" data-build-material="planks">Planks</button>
+                <button type="button" data-build-material="stone">Stone</button>
+              </div>
+              <button type="button" id="place-block-button">Place</button>
+            </div>
+            <div class="game-controls" aria-label="Game controls">
+              <button type="button" data-action="up" aria-label="Move up">▲</button>
+              <button type="button" data-action="left" aria-label="Move left">◀</button>
+              <button type="button" data-action="down" aria-label="Move down">▼</button>
+              <button type="button" data-action="right" aria-label="Move right">▶</button>
+              <button class="wide" type="button" data-action="break">Break</button>
+              <button class="wide" type="button" data-action="talk">Talk</button>
+              <button class="wide" type="button" data-action="use">Use / Attack</button>
+            </div>
+          </div>
+        </div>
+        <div class="death-screen" id="death-screen" aria-hidden="true">
+          <div>
+            <h3>You Died</h3>
+            <p>The realm sends you back to spawn.</p>
+            <button type="button" id="respawn-button">Respawn</button>
+          </div>
+        </div>
+        <div class="build-picker" id="build-picker" aria-hidden="true">
+          <div>
+            <h3>Choose Opponent</h3>
+            <div id="build-character-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="players" aria-labelledby="players-title">
+        <div class="section-heading">
+          <p class="eyebrow">Realm Members</p>
+          <h2 id="players-title">Players</h2>
+        </div>
+
+        <div class="player-grid">
+          <article class="player-card adam">
+            <div class="avatar" aria-hidden="true">
+              <span></span>
+            </div>
+            <h3>Adam</h3>
+            <p>Realm keeper</p>
+          </article>
+
+          <article class="player-card reggie">
+            <div class="avatar" aria-hidden="true">
+              <span></span>
+            </div>
+            <h3>Reggie</h3>
+            <p>Miner</p>
+          </article>
+
+          <article class="player-card julian">
+            <div class="avatar" aria-hidden="true">
+              <span></span>
+            </div>
+            <h3>Julian</h3>
+            <p>Explorer</p>
+          </article>
+
+          <article class="player-card raya">
+            <div class="avatar" aria-hidden="true">
+              <span></span>
+            </div>
+            <h3>Raya</h3>
+            <p>Builder</p>
+          </article>
+
+          <article class="player-card freddie">
+            <div class="avatar" aria-hidden="true">
+              <span></span>
+            </div>
+            <h3>Freddie</h3>
+            <p>Portal keeper</p>
+          </article>
+
+          <article class="player-card sebastian">
+            <div class="avatar" aria-hidden="true">
+              <span></span>
+            </div>
+            <h3>Sebastian</h3>
+            <p>End guide</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="world-section" id="world" aria-labelledby="world-title">
+        <div>
+          <p class="eyebrow">Today's Quest</p>
+          <h2 id="world-title">Spawn, mine, craft, repeat.</h2>
+          <p>
+            Meet at the oak base, check supplies, then choose a mission for the realm.
+          </p>
+        </div>
+        <ul class="quest-list">
+          <li><span></span> Find diamonds</li>
+          <li><span></span> Finish the castle wall</li>
+          <li><span></span> Light up the caves</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
